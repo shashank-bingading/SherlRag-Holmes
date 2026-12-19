@@ -13,5 +13,5 @@ CREATE TABLE chunks (
     document_id uuid REFERENCES documents(id) ON DELETE CASCADE,
     page  int,
     text  text NOT NULL,
-    embeddings  vector(384),
+    embedding  vector(384)
 );
