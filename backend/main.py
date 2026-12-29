@@ -4,7 +4,8 @@ from fastapi import FastAPI,File,UploadFile,HTTPException
 from uuid import UUID
 import hashlib
 
-from rag import generate_embeddings
+from rag import generate_embeddings,embed_question
+
 
 app = FastAPI()
 
@@ -77,4 +78,19 @@ def process_document(doc_id:UUID):
     conn.execute("UPDATE documents SET status='ready' WHERE id=%s",(doc_id,))
     return {"id":str(doc_id),"chunks":len(rows)}
 
+@app.get("/ask")
+def ask(question:str,k:int = 5):
+    question_vector = embed_question(question)
+    vector_text = "[" + ",".join(str(x) for x in question_vector) + "]"
 
+    rows = conn.execute("SELECT c.text, c.page, d.filename,c.embedding <=> %s::vector AS distance FROM chunks c JOIN documents d ON d.id = c.document_id ORDER BY distance LIMIT %s",(vector_text,k)).fetchall()
+
+    results = []
+    for r in rows:
+        results.append({
+            "text": r[0],
+            "page": r[1],
+            "filename": r[2],
+            "distance": float(r[3]),
+        })
+    return results
