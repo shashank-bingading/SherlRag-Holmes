@@ -20,3 +20,7 @@ def generate_embeddings(path,size=1000,overlap=200):
         page = chunk.metadata["page"] + 1
         results.append((page, chunk.page_content,vector))
     return results
+
+def embed_question(question):
+    return embeddings.embed_query(question)
+

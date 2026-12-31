@@ -78,8 +78,7 @@ def process_document(doc_id:UUID):
     conn.execute("UPDATE documents SET status='ready' WHERE id=%s",(doc_id,))
     return {"id":str(doc_id),"chunks":len(rows)}
 
-@app.get("/ask")
-def ask(question:str,k:int = 5):
+def search_chunks(question,k):
     question_vector = embed_question(question)
     vector_text = "[" + ",".join(str(x) for x in question_vector) + "]"
 
@@ -94,3 +93,11 @@ def ask(question:str,k:int = 5):
             "distance": float(r[3]),
         })
     return results
+
+@app.get("/ask")
+def ask(question:str,k:int = 5):
+    chunks = search_chunks(question,k)
+
+    if not(chunks):
+        return {"answer":"Could not find any document related to the query","sources":[]}
+    
